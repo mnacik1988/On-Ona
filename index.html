@@ -227,6 +227,7 @@
     display: none; position: absolute; top: 50px; right: 0; min-width: 176px; padding: 6px;
     background: var(--card); border-radius: 18px; box-shadow: 0 12px 32px rgba(40, 20, 80, .28);
     border: 1px solid var(--border-soft);
+    max-height: calc(100dvh - 120px); overflow-y: auto;
   }
   .lang-menu.open { display: block; animation: pop .25s var(--ease-smooth); }
   .lang-menu button {
@@ -451,6 +452,11 @@
     <button type="button" data-lang="ru" onclick="pickLang('ru')"><span>🇷🇺</span>Русский<i class="chk">✓</i></button>
     <button type="button" data-lang="en" onclick="pickLang('en')"><span>🇬🇧</span>English<i class="chk">✓</i></button>
     <button type="button" data-lang="uk" onclick="pickLang('uk')"><span>🇺🇦</span>Українська<i class="chk">✓</i></button>
+    <button type="button" data-lang="de" onclick="pickLang('de')"><span>🇩🇪</span>Deutsch<i class="chk">✓</i></button>
+    <button type="button" data-lang="fr" onclick="pickLang('fr')"><span>🇫🇷</span>Français<i class="chk">✓</i></button>
+    <button type="button" data-lang="pl" onclick="pickLang('pl')"><span>🇵🇱</span>Polski<i class="chk">✓</i></button>
+    <button type="button" data-lang="ja" onclick="pickLang('ja')"><span>🇯🇵</span>日本語<i class="chk">✓</i></button>
+    <button type="button" data-lang="ko" onclick="pickLang('ko')"><span>🇰🇷</span>한국어<i class="chk">✓</i></button>
   </div>
 </div>
 <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" aria-label="Переключить тему">
@@ -819,15 +825,13 @@ function esc(s) { const d = document.createElement('div'); d.textContent = s; re
 /* =================== ЯЗЫК =================== */
 
 const LANG_KEY = 'duet_lang';   // отдельно от S — чтобы savePair() не стирал выбор языка
-const LANGS = ['ru', 'en', 'uk'];
-const LANG_FLAG = {ru: '🇷🇺', en: '🇬🇧', uk: '🇺🇦'};
-const LANG_LOCALE = {ru: 'ru-RU', en: 'en-US', uk: 'uk-UA'};
+const LANGS = ['ru', 'en', 'uk', 'de', 'fr', 'pl', 'ja', 'ko'];
+const LANG_FLAG = {ru: '🇷🇺', en: '🇬🇧', uk: '🇺🇦', de: '🇩🇪', fr: '🇫🇷', pl: '🇵🇱', ja: '🇯🇵', ko: '🇰🇷'};
+const LANG_LOCALE = {ru: 'ru-RU', en: 'en-US', uk: 'uk-UA', de: 'de-DE', fr: 'fr-FR', pl: 'pl-PL', ja: 'ja-JP', ko: 'ko-KR'};
 function detectLang() {
   try { const v = localStorage.getItem(LANG_KEY); if (LANGS.includes(v)) return v; } catch(e) {}
-  const n = ((navigator.language || 'ru') + '').toLowerCase();
-  if (n.startsWith('uk')) return 'uk';
-  if (n.startsWith('ru')) return 'ru';
-  return 'en';
+  const n = ((navigator.language || 'ru') + '').toLowerCase().slice(0, 2);
+  return LANGS.includes(n) ? n : 'en';
 }
 let LANG = detectLang();
 function t(key, vars) {
