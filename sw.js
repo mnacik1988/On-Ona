@@ -1,6 +1,6 @@
 'use strict';
-var CACHE = 'on-ona-shell-v11';
-var SHELL = ['./index.html', './questions-1.js', './questions-2.js', './questions-3.js', './i18n.js','./manifest.json', './icon.png', './icon-maskable.png', './apple-touch-icon.png', './sw.js'];
+var CACHE = 'on-ona-shell-v12';
+var SHELL = ['./index.html', './questions-1.js', './questions-2.js', './questions-3.js', './i18n.js', './fonts.css', './fonts/baloo2-wXKrE3kTposypRyd51bcANwr.woff2', './fonts/baloo2-wXKrE3kTposypRyd51fcANwr.woff2', './fonts/baloo2-wXKrE3kTposypRyd51jcAA.woff2', './fonts/nunito-XRXV3I6Li01BKofIMeaBXso.woff2', './fonts/nunito-XRXV3I6Li01BKofINeaB.woff2', './fonts/nunito-XRXV3I6Li01BKofIO-aBXso.woff2', './fonts/nunito-XRXV3I6Li01BKofIOOaBXso.woff2', './fonts/nunito-XRXV3I6Li01BKofIOuaBXso.woff2', './manifest.json', './icon.png', './icon-maskable.png', './apple-touch-icon.png', './sw.js'];
 
 /* ── Install: кешируем приложение ── */
 self.addEventListener('install', function(e){
