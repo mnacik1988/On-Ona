@@ -11,9 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fonts.css">
 <style>
   :root {
     --ink: #3D2C52;
@@ -79,7 +77,7 @@
   main {
     max-width: 480px;
     margin: 0 auto;
-    padding: calc(60px + env(safe-area-inset-top)) 20px calc(32px + env(safe-area-inset-bottom));
+    padding: calc(60px + var(--safe-area-inset-top, env(safe-area-inset-top))) 20px calc(32px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom)));
     position: relative;
     height: 100vh;
     height: 100dvh;
@@ -89,7 +87,7 @@
   }
   /* верхняя «шапка» под статус-баром iOS (в светлой теме — фирменный градиент, чтобы белое время читалось) */
   .status-cap {
-    position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top);
+    position: fixed; top: 0; left: 0; right: 0; height: var(--safe-area-inset-top, env(safe-area-inset-top));
     z-index: 60; pointer-events: none;
     background: linear-gradient(90deg, var(--rose), var(--violet));
   }
@@ -188,7 +186,7 @@
     transition: transform .2s var(--ease-soft), background-color .35s ease;
   }
   .theme-toggle {
-    position: fixed; top: calc(14px + env(safe-area-inset-top)); right: 16px; z-index: 40;
+    position: fixed; top: calc(14px + var(--safe-area-inset-top, env(safe-area-inset-top))); right: 16px; z-index: 40;
     width: 42px; height: 42px; border-radius: 50%; border: 2px solid var(--violet); cursor: pointer;
     background: var(--card); box-shadow: var(--shadow); padding: 0; overflow: hidden;
     display: flex; align-items: center; justify-content: center;
@@ -214,7 +212,7 @@
   @keyframes tiTwinkle { 0%, 100% { opacity: .25; transform: scale(.6); } 50% { opacity: 1; transform: scale(1.1); } }
   .ti-moon-body { transform-origin: 12px 12px; animation: tiRock 5s ease-in-out infinite; }
   @keyframes tiRock { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
-  .lang-wrap { position: fixed; top: calc(14px + env(safe-area-inset-top)); right: 66px; z-index: 40; }
+  .lang-wrap { position: fixed; top: calc(14px + var(--safe-area-inset-top, env(safe-area-inset-top))); right: 66px; z-index: 40; }
   .lang-toggle {
     min-width: 42px; height: 42px; padding: 0 14px; border-radius: 999px; border: 2px solid var(--violet); cursor: pointer;
     background: var(--card); box-shadow: var(--shadow); color: var(--ink);
@@ -931,6 +929,15 @@ function pickLang(lang) {
 
 let activeGame = null; // 'km' | 'quiz' | 'ph' | null
 
+// Приложение из магазина (Capacitor) или обычный сайт
+const IS_NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+// Лёгкая вибрация: в приложении — нативная (работает и на iPhone), на сайте — navigator.vibrate (только Android)
+function haptic() {
+  const H = IS_NATIVE && window.Capacitor.Plugins.Haptics;
+  if (H) { H.impact({ style: 'LIGHT' }).catch(() => {}); return; }
+  if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.isActive)) { try { navigator.vibrate(12); } catch(e) {} }
+}
+
 function show(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   $(id).classList.add('active');
@@ -1041,7 +1048,7 @@ function pokeGhost(id) {
   // партнёр отзывается
   const partner = $(POKE_PAIR[id]);
   if (partner) setTimeout(() => replayClass(partner, 'poke-peek', 650), 180);
-  if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.isActive)) { try { navigator.vibrate(12); } catch(e) {} }
+  haptic();
 }
 ['mascot1', 'mascot2', 'mascot1h', 'mascot2h'].forEach(id => {
   const el = document.getElementById(id);
@@ -1572,7 +1579,21 @@ renderEmojiRows();
 if (S.p1.name && S.p2.name) goHome();
 else show('scr-onboard');
 
-if ('serviceWorker' in navigator) {
+/* =================== ПРИЛОЖЕНИЕ ДЛЯ МАГАЗИНОВ (Capacitor) ===================
+   В приложении из Google Play / App Store файлы игры лежат внутри него самого,
+   поэтому сервис-воркер там не нужен. Нативные мелочи: вибрация и кнопка «Назад». */
+if (IS_NATIVE) {
+  document.documentElement.classList.add('native');
+  const AppPlugin = window.Capacitor.Plugins.App;
+  if (AppPlugin) AppPlugin.addListener('backButton', () => {
+    if ($('langMenu').classList.contains('open')) { closeLangMenu(); return; }
+    const cur = document.querySelector('.screen.active');
+    const id = cur ? cur.id : '';
+    if (id === 'scr-home' || id === 'scr-onboard') { AppPlugin.minimizeApp(); return; }
+    if (activeGame) { quitGame(); return; }
+    goHome();
+  });
+} else if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('sw.js').catch(() => {});
   });
